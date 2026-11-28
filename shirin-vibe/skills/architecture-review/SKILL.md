@@ -18,20 +18,17 @@ Review the architecture like an expert, including the database architecture. Use
   - Would the design still hold for the next obvious change, without speculative abstractions?
 - Scope is where to look first, not a limit. Fix architecture problems the branch exposes in surrounding code too.
 
-## Data ownership
+## One owner per variant
 
-Run in both modes. Reading file by file misses this smell. Each file looks fine on its own; the problem only shows when you look across files.
+Run in both modes. This smell only shows across files; each file looks fine alone.
 
-When the code has a registry of named variants (a list of definition objects: themes, plans, providers, locales, game modes, metrics), the variant's definition is the one owner of that variant's data and behavior. Grep for leaks:
+Applies when the code has variants with their own data or behavior: an enum, a `kind`/`type`/`id` field, or a list of definitions (themes, plans, providers, locales, modes). Each variant's data and behavior should live in one place, its definition. Look for leaks outside it:
 
-- **Shadow maps:** `Record<string, X>` or object literals keyed by variant ids, outside the definition (`X_BY_THEME`, `fooIcons = { 'variant-a': ..., 'variant-b': ... }`), usually read as `MAP[id] ?? fallback`. Grep the variant ids as object keys: `^\s*'?<id>'?:`.
-- **Id branches:** `id === 'variant-a'`, `switch (id)` and `case 'variant-a'` in consumers, plus the same branch repeated in server code, client code and inline scripts.
-- **Loose per-variant constants:** `VARIANT_A_ID`, `VARIANT_A_FONT` exported next to the registry only so one consumer can special-case that variant.
-- **Variant-named flags:** booleans on the definition type named after one variant (`variantA?: boolean`, `isFooTheme`). Name the capability instead (`darkPanels`, `titleStyle: 'outlined'`), or move the data in.
-- **Variant data as defaults:** one variant's assets used as parameter defaults in a shared component or helper (`imageSrc = '/variant-a/...'`).
-- **Absence comments:** `// X is deliberately absent` in a map. The map is a second registry.
+- Lookup tables keyed by variant id (`ICONS_BY_THEME = {...}` in TS, `PRICES = {Plan.PRO: ...}` in Python), usually read with a fallback.
+- Branches on the id in consumers (`if kind == "pro"`, `switch`/`match`/`case`), especially the same branch repeated in several files.
+- Constants, flags or defaults named after one variant (`isFooTheme`, `PRO_LIMIT`, a shared helper defaulting to one variant's asset). Name the capability instead.
 
-Fix: add an optional field to the definition type, move the data into each definition, and have consumers read `definition.field`. Delete the map, the constants and the branches. Adding a variant must touch only its own definition. Keep a map only when the data belongs to the consumer and not to the variant (a feature's own lookup that does not exist per variant). Watch for import cycles. Definitions hold plain data (strings, numbers, component refs), never imports from the consuming feature.
+Fix: add a field to the definition, move the data in, have consumers read it, delete the table or branches. Adding a variant must touch only its own definition. Keep a table when the data belongs to the consumer, not the variant. Definitions hold plain data, never imports from consumers (import cycles).
 
 ## Fix or ask
 
