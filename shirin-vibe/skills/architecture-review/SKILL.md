@@ -18,6 +18,18 @@ Review the architecture like an expert, including the database architecture. Use
   - Would the design still hold for the next obvious change, without speculative abstractions?
 - Scope is where to look first, not a limit. Fix architecture problems the branch exposes in surrounding code too.
 
+## One owner per variant
+
+Run in both modes. This smell only shows across files; each file looks fine alone.
+
+Applies when the code has variants with their own data or behavior: an enum, a `kind`/`type`/`id` field, or a list of definitions (themes, plans, providers, locales, modes). Each variant's data and behavior should live in one place, its definition. Look for leaks outside it:
+
+- Lookup tables keyed by variant id (`ICONS_BY_THEME = {...}` in TS, `PRICES = {Plan.PRO: ...}` in Python), usually read with a fallback.
+- Branches on the id in consumers (`if kind == "pro"`, `switch`/`match`/`case`), especially the same branch repeated in several files.
+- Constants, flags or defaults named after one variant (`isFooTheme`, `PRO_LIMIT`, a shared helper defaulting to one variant's asset). Name the capability instead.
+
+Fix: add a field to the definition, move the data in, have consumers read it, delete the table or branches. Adding a variant must touch only its own definition. Keep a table when the data belongs to the consumer, not the variant. Definitions hold plain data, never imports from consumers (import cycles).
+
 ## Fix or ask
 
 Fix every finding you are confident about. Do not ask first. Leave a finding for the user only when it needs:
