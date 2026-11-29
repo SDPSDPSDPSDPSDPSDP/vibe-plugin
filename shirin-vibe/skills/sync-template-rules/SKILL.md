@@ -80,7 +80,12 @@ Then wire it up:
 - Git hook installed? With `web`: `git config --local core.hooksPath` ends in `.husky/_`; else `api`: `.git/hooks/pre-commit` exists. Missing -> run `npm install` in `web/` (husky `prepare`) or `uv run pre-commit install`.
 - Husky newly installed: tell user next commit runs lint-staged, which hides unstaged changes during the run and keeps a backup in `git stash list` (`lint-staged automatic backup`). Uncommitted sync changes: tell user to commit them first.
 - Run the checks AGENTS.md lists (`api`: `uv run ruff format .`, `uv run ruff check .`, `uv run mypy`, `uv run pytest`, `uv run pre-commit run --all-files`; `web`: `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm test`). Never `next build`.
-- Autofix only (`ruff format`, `ruff check --fix`, `prettier --write`, `eslint --fix`, `stylelint --fix`). Remaining violations: list, do not hand-fix here (`project-rules` and later checks handle them). Never silence with `# noqa`, `eslint-disable`, `--no-verify`, or by loosening the new config.
+- Autofix first (`ruff format`, `ruff check --fix`, `prettier --write`, `eslint --fix`, `stylelint --fix`). Never silence with `# noqa`, `eslint-disable`, `--no-verify`, or by loosening the new config.
+- Fix remaining violations with parallel agents:
+  - Group violations by folder/feature into disjoint file sets (e.g. `generator/`, `model/`, `stats/`). Small mechanical fixes (dashes, emojis, one-liners): do inline.
+  - Spawn one background `general-purpose` agent per group, all in one message. Each prompt: repo path, branch, read AGENTS.md first and obey its hard rules, the new limits, its exact files with `file:line` + rule, "only edit your files; minimal call-site edits elsewhere, re-Read first", pure refactor (behavior identical), keep public exports stable, update tests that call changed signatures, verify with the linter on its own files only, terse report (changed, new files, edits outside group, unfixed + why).
+  - Fix patterns to state: split files along responsibility into sibling files; >4 params -> options object (Angular DI -> `inject()`); fallbacks -> `??` only when optional by contract, else throw.
+  - All agents done: rerun every check from the step above. New failures from cross-group interaction: fix inline or send to the owning agent. Still unfixable: list.
 
 ## 5. Report
 
@@ -92,7 +97,8 @@ file - added: new file from template.
 file - skipped: what. why.
 enforcer - added/updated: rule -> hook/test/ban/CI step. file.
 hook - installed: pre-commit / husky.
-violation - check: file:line count. rule.
+violation - fixed: file. rule. how.
+violation - unfixed: file:line. rule. why.
 ```
 
 Nothing differs: `Rules and enforcers up to date with template.`
