@@ -27,7 +27,7 @@ Each check fixes what it is confident about and returns a numbered "needs your g
 
 **Models:** every check subagent (steps 1-13) uses `model: sonnet`, except `architecture-review` and the security audit, which use `model: opus` - they reason across the whole codebase and run rarely.
 
-1. `sync-template-rules` - repo-wide, ignores file scope. Syncs rules plus their enforcers (hooks, lint, rule tests, CI). Runs first so later checks enforce the latest rules.
+1. `sync-template-rules` - repo-wide, ignores file scope. Syncs rules plus their enforcers (hooks, lint, rule tests, CI). Runs first so later checks enforce the latest rules. Fixes violations of the new enforcers itself, possibly with its own parallel agents on disjoint files; wait for it to finish.
 2. `project-rules`
 3. `simplify-code`
 4. `readability`
