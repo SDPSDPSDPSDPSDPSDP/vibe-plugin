@@ -1,6 +1,6 @@
 ---
 name: sync-template-rules
-description: Update the current repo's rule and docs markdown (AGENTS.md, CLAUDE.md, docs/**, module READMEs) and the tooling that enforces those hard rules (pre-commit hooks, ruff/mypy/pytest config, rule tests, ESLint/Stylelint/husky, Claude deny list, CI gates) to match the latest version in Shirin's data science template repo. Keeps project-specific additions. Use when the user says "sync template rules", "update rules from template", "is this repo up to date with the template", or /sync-template-rules. Also run by branch-cleanup and codebase-cleanup.
+description: Update the current repo's rule and docs markdown (AGENTS.md, CLAUDE.md, docs/**, module READMEs) and the tooling that enforces those hard rules (pre-commit hooks, ruff/mypy/pytest config, rule tests, ESLint/Stylelint/husky, Claude deny list, CI gates) to match the latest version in Shirin's data science template repo. Keeps project-specific additions, then fixes the violations the new enforcers flag. Use when the user says "sync template rules", "update rules from template", "is this repo up to date with the template", or /sync-template-rules. Also run by branch-cleanup and codebase-cleanup.
 ---
 
 # Sync Template Rules
@@ -81,10 +81,10 @@ Then wire it up:
 - Husky newly installed: tell user next commit runs lint-staged, which hides unstaged changes during the run and keeps a backup in `git stash list` (`lint-staged automatic backup`). Uncommitted sync changes: tell user to commit them first.
 - Run the checks AGENTS.md lists (`api`: `uv run ruff format .`, `uv run ruff check .`, `uv run mypy`, `uv run pytest`, `uv run pre-commit run --all-files`; `web`: `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm test`). Never `next build`.
 - Autofix first (`ruff format`, `ruff check --fix`, `prettier --write`, `eslint --fix`, `stylelint --fix`). Never silence with `# noqa`, `eslint-disable`, `--no-verify`, or by loosening the new config.
-- Fix remaining violations with parallel agents:
+- Fix remaining violations, repo-wide (new enforcers flag files outside any branch scope, so `project-rules` would miss them). Parallel agents:
   - Group violations by folder/feature into disjoint file sets (e.g. `generator/`, `model/`, `stats/`). Small mechanical fixes (dashes, emojis, one-liners): do inline.
-  - Spawn one background `general-purpose` agent per group, all in one message. Each prompt: repo path, branch, read AGENTS.md first and obey its hard rules, the new limits, its exact files with `file:line` + rule, "only edit your files; minimal call-site edits elsewhere, re-Read first", pure refactor (behavior identical), keep public exports stable, update tests that call changed signatures, verify with the linter on its own files only, terse report (changed, new files, edits outside group, unfixed + why).
-  - Fix patterns to state: split files along responsibility into sibling files; >4 params -> options object (Angular DI -> `inject()`); fallbacks -> `??` only when optional by contract, else throw.
+  - Spawn one background `general-purpose` agent per group, all in one message. Groups touch disjoint files, so this fan-out is allowed inside the sequential `branch-cleanup` / `codebase-cleanup` step; this step still finishes before the next check starts. No subagent tool: fix groups one by one inline. Each prompt: repo path, branch, read AGENTS.md first and obey its hard rules, the new limits, its exact files with `file:line` + rule, "only edit your files; minimal call-site edits elsewhere, re-Read first", pure refactor (behavior identical), keep public exports stable, update tests that call changed signatures, verify with the linter on its own files only, terse report (changed, new files, edits outside group, unfixed + why).
+  - Fix patterns to state: split files along responsibility into sibling files; >4 params -> options object; fallbacks -> `??` only when optional by contract, else throw.
   - All agents done: rerun every check from the step above. New failures from cross-group interaction: fix inline or send to the owning agent. Still unfixable: list.
 
 ## 5. Report

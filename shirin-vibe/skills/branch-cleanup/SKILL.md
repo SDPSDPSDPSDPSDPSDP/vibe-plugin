@@ -23,7 +23,7 @@ Run each skill in order, passing it the in-scope file list. Apply only justified
 
 **Strictly sequential. Never run checks in parallel.** One check at a time. Wait for it to finish fully before starting the next - each check edits files the next one reads. If your tool supports subagents, delegate each skill to one with `model: sonnet` (`architecture-review` uses `model: opus`) - keeps each check's file-reading out of your own context - but spawn only one subagent at a time and wait for its result (never background it, never launch two in the same turn).
 
-1. `sync-template-rules` - repo-wide, ignores file scope. Runs first so later checks enforce the latest rules.
+1. `sync-template-rules` - repo-wide, ignores file scope. Runs first so later checks enforce the latest rules. Fixes violations of the new enforcers itself, possibly with its own parallel agents on disjoint files; wait for it to finish.
 2. `project-rules`
 3. `simplify-code`
 4. `readability`
