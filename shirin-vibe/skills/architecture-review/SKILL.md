@@ -34,13 +34,13 @@ Fix: add a field to the definition, move the data in, have consumers read it, de
 
 Fix every finding you are confident about. Do not ask first. Leave a finding for the user only when it needs:
 - information you do not have (production domain, brand copy, artwork, real content, business rules)
-- a write to a live database, a migration on shared data, or anything else hard to undo
+- a destructive data change (drop a column or table, delete or rewrite rows), a breaking schema or RPC change that needs a coordinated deploy, or anything else hard to undo
 - a product or design decision with no clear right answer (removing a feature, changing user-visible behavior)
 - a new dependency, a public API/route change, or a refactor so large it should be its own PR
 
 Never invent a domain, copy or content to close a finding.
 
-Never write to the database through MCP. Writing a migration file is fine; applying it is a go-ahead item.
+Additive schema changes (add or replace a view, function, column, index or grant) are fixes, not go-ahead items. Apply them the way the project's DB rules say (AGENTS.md / CLAUDE.md, e.g. Supabase MCP `apply_migration`) and do the follow-ups those rules list. Moving logic into the database because the project rules ask for it counts too. Project without DB rules: write the migration file and list applying it as a go-ahead item. Never change rows through MCP.
 
 ## Report
 

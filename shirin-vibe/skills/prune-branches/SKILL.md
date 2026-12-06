@@ -46,7 +46,7 @@ Do not use `git branch --merged main`: squash merges never put the branch's comm
 
 Flag `no merged PR` branches separately: their remote was deleted without a merge, so they may hold unmerged work.
 
-Ask user to confirm before deleting. Offer: delete all, pick some, cancel. Do not delete anything without explicit yes.
+Then ask for confirmation with the AskUserQuestion tool, never as plain text in the reply. One question, single select, options: delete all, pick some, cancel. Name the candidate branches in the question text, since the dialog may hide the list above. On "pick some", ask a second AskUserQuestion with multiSelect: true and one option per branch (max 4 per question; split into more questions if needed). Do not delete anything without an explicit choice.
 
 7. Delete confirmed branches with `git branch -D` (`-d` refuses squash-merged branches). Record each hash first for the report.
 
