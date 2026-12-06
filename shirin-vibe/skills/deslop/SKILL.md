@@ -16,7 +16,7 @@ If given a file list (e.g. by codebase-cleanup), use it. Otherwise use the whole
 
 Fix every finding you are confident about. Do not ask first. Leave a finding for the user only when it needs:
 - information you do not have (production domain, brand copy, artwork, real content, business rules)
-- a write to a live database, a migration on shared data, or anything else hard to undo
+- a destructive data change (drop a column or table, delete or rewrite rows), a breaking schema or RPC change that needs a coordinated deploy, or anything else hard to undo
 - a product or design decision with no clear right answer (removing a feature, changing user-visible behavior)
 - a new dependency, a public API/route change, or a refactor so large it should be its own PR
 
