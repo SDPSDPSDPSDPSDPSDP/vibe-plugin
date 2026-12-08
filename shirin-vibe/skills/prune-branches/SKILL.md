@@ -1,6 +1,6 @@
 ---
 name: prune-branches
-description: Delete local git branches whose remote branch is gone (deleted on GitHub, e.g. after a merged PR). Lists them first, asks before deleting. Use when the user says "prune branches", "clean up old branches", "delete gone branches", or /prune-branches.
+description: Delete local git branches whose remote branch is gone (deleted on GitHub, e.g. after a merged PR). Deletes them without asking and reports each hash for restore. Use when the user says "prune branches", "clean up old branches", "delete gone branches", or /prune-branches.
 model: sonnet
 ---
 
@@ -38,25 +38,19 @@ Do not use `git branch --merged main`: squash merges never put the branch's comm
 
 5. Nothing found -> say so and stop.
 
-6. List candidates to the user, one line each:
+6. Delete every candidate with `git branch -D` (`-d` refuses squash-merged branches). Do not ask first. Record each hash before deleting, for the report.
 
-```
-<branch> - <hash> <age> <subject> - merged (#<pr>) | no merged PR
-```
-
-Flag `no merged PR` branches separately: their remote was deleted without a merge, so they may hold unmerged work.
-
-Then ask for confirmation with the AskUserQuestion tool, never as plain text in the reply. One question, single select, options: delete all, pick some, cancel. Name the candidate branches in the question text, since the dialog may hide the list above. On "pick some", ask a second AskUserQuestion with multiSelect: true and one option per branch (max 4 per question; split into more questions if needed). Do not delete anything without an explicit choice.
-
-7. Delete confirmed branches with `git branch -D` (`-d` refuses squash-merged branches). Record each hash first for the report.
+Deletion is recoverable: `git branch <name> <hash>` recreates the branch while git keeps the commits (unreachable objects survive at least 2 weeks before `git gc` prunes them). Merged branches are also preserved in `main` and in GitHub's `refs/pull/<pr>/head`.
 
 ## Report
 
 Terse. One line per branch. No prose.
 
 ```
-<branch> - deleted (<hash>).
+<branch> - deleted (<hash>) - merged (#<pr>) | no merged PR | unknown.
 <branch> - skipped: reason.
 ```
+
+List `no merged PR` and `unknown` branches last under a warning: their remote was deleted without a merge, so the local copy may have been the only one. Restore them soon if needed, before `git gc` prunes the commits.
 
 End with restore hint: `git branch <name> <hash>` recreates any deleted branch.
