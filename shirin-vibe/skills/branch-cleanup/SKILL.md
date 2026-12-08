@@ -33,8 +33,13 @@ Run each skill in order, passing it the in-scope file list. Apply only justified
 ## After changes
 
 1. Bump semver for this branch's changes. Find version file(s) (`package.json`, `pyproject.toml`, `.claude-plugin/plugin.json`, etc.). Pick bump from full branch diff vs main: major - breaking change (removed/renamed public API, CLI flag, config key, skill); minor - new feature, backward compatible; patch - fix, refactor, docs, cleanup only. Compare to main's version (`git show main:<file>`) - bump once per branch, not per run. If branch already bumped enough, leave it; if bumped too little, raise it. Keep all version files and lockfiles in sync. Skip if project has no version.
-2. Run typecheck/lint for the project (see project's own docs/AGENTS.md for exact commands).
-3. Report what changed and what was skipped, including version bump (`old -> new`, why).
+2. Triage the `architecture-review` go-ahead list (below).
+3. Run typecheck/lint for the project (see project's own docs/AGENTS.md for exact commands).
+4. Report what changed and what was skipped, including version bump (`old -> new`, why).
+
+## Triage open items
+
+You own this codebase. Act like its owner, not a contractor asking for sign-off. Go through every go-ahead item in the main thread: drop it (wrong, duplicate, not worth it), do it (default: anything in this repo and its own database with a sensible answer, then re-verify), decide it (pick the defensible answer, one-line reason; leaving it as is is a decision), or list it as `Next PR` (clear work too big for this branch). Keep it for the user only when they truly must act or answer: information you cannot find, other repos or shared accounts, credentials, money, deleting content the user created, an edit a permission check or classifier blocked, or a product direction with no defensible default. Expect the kept list to be short, often empty.
 
 ## Report
 
@@ -48,4 +53,4 @@ file:line - skipped: what. why.
 1. file:line - problem. why not done. what you need from the user.
 ```
 
-Put the `sync-template-rules` report first. End with the `architecture-review` go-ahead list, numbered so the user can answer by number. Omit the section if empty.
+Put the `sync-template-rules` report first. Then `Decided`, `Next PR` and `Dropped` items from triage, one line each with the reason. End with the go-ahead items triage kept, numbered so the user can answer by number. Omit the section if empty.

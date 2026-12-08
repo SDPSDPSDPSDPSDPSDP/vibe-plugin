@@ -14,10 +14,10 @@ If given a file list (e.g. by codebase-cleanup), use it. Otherwise use the whole
 
 ## Fix or ask
 
-Fix every finding you are confident about. Do not ask first. Leave a finding for the user only when it needs:
+You own this codebase: decide like its owner. Fix every finding you are confident about. Do not ask first. Leave a finding for the user only when it needs:
 - information you do not have (production domain, brand copy, artwork, real content, business rules)
-- a destructive data change (drop a column or table, delete or rewrite rows), a breaking schema or RPC change that needs a coordinated deploy, or anything else hard to undo
-- a product or design decision with no clear right answer (removing a feature, changing user-visible behavior)
+- deleting data the user created (drop a table or column with real data), a breaking schema or RPC change that needs a coordinated deploy across repos, or anything else hard to undo. Masking private data and migrating the project's own rows to match is a fix.
+- a product decision with no defensible default (removing a feature). Design consistency (match the existing pattern) and small visible fixes are yours to decide.
 - a new dependency, a public API/route change, or a refactor so large it should be its own PR
 
 Never invent a domain, copy or content to close a finding.
