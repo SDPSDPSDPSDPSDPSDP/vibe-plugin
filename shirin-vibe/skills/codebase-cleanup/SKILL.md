@@ -23,7 +23,7 @@ Run each skill in order, passing it the in-scope file list. Apply only justified
 
 **All steps strictly sequential. Never run them in parallel.** One check at a time. Wait for it to finish fully before starting the next - each check edits files the next one reads. If your tool supports subagents, delegate each skill to one, but spawn only one subagent at a time and wait for its result (never background it, never launch two in the same turn).
 
-Each check fixes what it is confident about and returns a numbered "needs your go-ahead" list instead of stopping to ask. Collect those lists. Do not ask the user anything until the final report (except `prune-branches`).
+Each check fixes what it is confident about and returns a numbered "needs your go-ahead" list instead of stopping to ask. Collect those lists. Do not ask the user anything until the final report.
 
 **Models:** every check subagent (steps 1-13) uses `model: sonnet`, except `architecture-review` and the security audit, which use `model: opus` - they reason across the whole codebase and run rarely.
 
@@ -40,7 +40,7 @@ Each check fixes what it is confident about and returns a numbered "needs your g
 11. Security audit - no skill. Subagent prompt: "Do a complete security audit of this codebase like an expert. Follow the Fix or ask rules in the `db-audit` skill."
 12. Performance audit - no skill. Subagent prompt: "Do a complete performance audit of this codebase like an expert. Follow the Fix or ask rules in the `db-audit` skill."
 13. `agent-ready` - repo-wide, ignores file scope. Last check, so it sees the final code and rules.
-14. `prune-branches` - repo-wide, ignores file scope. Runs last because it waits for user confirmation before deleting.
+14. `prune-branches` - repo-wide, ignores file scope. Runs last; deletes without asking.
 
 Steps 8-13 cover the whole codebase by default. If the user named a scope, tell them to limit the work to those paths.
 
