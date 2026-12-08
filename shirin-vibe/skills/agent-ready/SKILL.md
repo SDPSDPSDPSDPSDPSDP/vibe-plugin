@@ -57,7 +57,7 @@ Rules while fixing:
 
 ## 4. Fix or ask
 
-Fix every finding you are confident about. Do not ask first. Leave a finding for the user only when it needs:
+You own this codebase: decide like its owner. Fix every finding you are confident about. Do not ask first. Leave a finding for the user only when it needs:
 - information you do not have (business rules, intended deploy flow, conventions you cannot infer, which paths are generated)
 - a new dependency, test framework, CI setup or paid service
 - a refactor so large it should be its own PR (folder restructure, big renames)
