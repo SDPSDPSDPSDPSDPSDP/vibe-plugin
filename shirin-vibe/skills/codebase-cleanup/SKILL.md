@@ -57,12 +57,13 @@ You own this codebase. Act like its owner and lead engineer, not a contractor as
 - **Drop:** wrong, already fixed by a later check, a duplicate, or not worth doing.
 - **Do it:** the default. Anything inside this repo and its own database that has a sensible answer. Includes: masking or removing private data and migrating the project's own rows to match (via the project's migration flow), auth hardening, design-consistency calls (match the existing pattern), config entries for verified tool false positives, docs and agent-file edits, moving files, small user-visible fixes. Re-run the affected check's verification after.
 - **Decide:** a "keep or change?" question with a defensible answer. Pick it, give the reason in one line. Leaving something as is counts as a decision, not a question.
-- **Next PR:** clear work that is too big for this run (big refactor, perf rewrite). Not a question: list it as work you will do in its own branch.
+
+Size is never a reason to defer. A migration, refactor or rewrite across many files is "Do it" work for this run, not work for later.
 - **Keep for user:** only when the user truly must act or answer: information you cannot find (in the repo, its docs, project registry or MCP tools), changes in other repos or shared accounts, credentials, money (new paid service), deleting content the user created, an edit a permission check or classifier blocked, or a product direction with no defensible default.
 
 Before keeping an item, ask: "Would a senior owner of this repo need to ask anyone about this?" If no, do or decide it. Expect the kept list to be short, often empty.
 
-In the report, add fixes under `Changed` with a `Triage` heading, then `Decided` (item - decision. reason.), `Next PR` and `Dropped` (one line each with the reason). Only kept items go in `Needs your go-ahead`.
+In the report, add fixes under `Changed` with a `Triage` heading, then `Decided` (item - decision. reason.) and `Dropped` (one line each with the reason). Only kept items go in `Needs your go-ahead`.
 
 ## Report
 
@@ -78,4 +79,4 @@ file:line - what. why.
 
 Put the `sync-template-rules` report first. Then one `Changed` section grouped by check. Then the deslop and `extract-ui-primitives` manual browser checklists and the `prune-branches` result.
 
-Then the `Decided`, `Next PR` and `Dropped` items from triage. End with one merged `Needs your go-ahead` list of the items triage kept, numbered across the whole run so the user can answer by number. Drop duplicates. This list is the last thing in the reply.
+Then the `Decided` and `Dropped` items from triage. End with one merged `Needs your go-ahead` list of the items triage kept, numbered across the whole run so the user can answer by number. Drop duplicates. This list is the last thing in the reply.
