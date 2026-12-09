@@ -39,7 +39,7 @@ Run each skill in order, passing it the in-scope file list. Apply only justified
 
 ## Triage open items
 
-You own this codebase. Act like its owner, not a contractor asking for sign-off. Go through every go-ahead item in the main thread: drop it (wrong, duplicate, not worth it), do it (default: anything in this repo and its own database with a sensible answer, then re-verify), decide it (pick the defensible answer, one-line reason; leaving it as is is a decision), or list it as `Next PR` (clear work too big for this branch). Keep it for the user only when they truly must act or answer: information you cannot find, other repos or shared accounts, credentials, money, deleting content the user created, an edit a permission check or classifier blocked, or a product direction with no defensible default. Expect the kept list to be short, often empty.
+You own this codebase. Act like its owner, not a contractor asking for sign-off. Go through every go-ahead item in the main thread: drop it (wrong, duplicate, not worth it), do it (default: anything in this repo and its own database with a sensible answer, then re-verify), or decide it (pick the defensible answer, one-line reason; leaving it as is is a decision). Size is never a reason to defer: a migration, type regeneration, loader rewrite or refactor across several files is normal work for this branch, so do it now. Keep it for the user only when they truly must act or answer: information you cannot find, other repos or shared accounts, credentials, money, deleting content the user created, an edit a permission check or classifier blocked, or a product direction with no defensible default. Expect the kept list to be short, often empty.
 
 ## Report
 
@@ -53,4 +53,4 @@ file:line - skipped: what. why.
 1. file:line - problem. why not done. what you need from the user.
 ```
 
-Put the `sync-template-rules` report first. Then `Decided`, `Next PR` and `Dropped` items from triage, one line each with the reason. End with the go-ahead items triage kept, numbered so the user can answer by number. Omit the section if empty.
+Put the `sync-template-rules` report first. Then `Decided` and `Dropped` items from triage, one line each with the reason. End with the go-ahead items triage kept, numbered so the user can answer by number. Omit the section if empty.
