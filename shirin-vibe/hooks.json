@@ -1,0 +1,11 @@
+{
+  "typecheck": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node hooks/typecheck.js",
+        "timeout": 120
+      }
+    ]
+  }
+}

@@ -15,10 +15,14 @@ for (const file of git('ls-files').split('\n').filter(Boolean)) {
 }
 
 const PLUGIN = 'shirin-vibe/.claude-plugin/plugin.json';
+const AGY_PLUGIN = 'shirin-vibe/plugin.json';
 const MARKETPLACE = '.claude-plugin/marketplace.json';
 const pluginVersion = (text) => JSON.parse(text).version;
 const marketVersion = (text) => JSON.parse(text).plugins.find((p) => p.name === 'shirin-vibe').version;
 const version = pluginVersion(readFileSync(PLUGIN, 'utf8'));
+if (pluginVersion(readFileSync(AGY_PLUGIN, 'utf8')) !== version) {
+  errors.push(`${AGY_PLUGIN}: version differs from ${PLUGIN} (${version})`);
+}
 if (marketVersion(readFileSync(MARKETPLACE, 'utf8')) !== version) {
   errors.push(`${MARKETPLACE}: version differs from ${PLUGIN} (${version})`);
 }
@@ -49,6 +53,7 @@ for (const name of readdirSync(SKILLS)) {
 
 const HOOKS = 'shirin-vibe/hooks';
 JSON.parse(readFileSync(`${HOOKS}/hooks.json`, 'utf8'));
+JSON.parse(readFileSync('shirin-vibe/hooks.json', 'utf8'));
 for (const js of readdirSync(HOOKS).filter((f) => f.endsWith('.js'))) {
   try {
     execSync(`node --check "${HOOKS}/${js}"`, { stdio: 'pipe' });
