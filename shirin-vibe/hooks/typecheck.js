@@ -1,13 +1,27 @@
 // Whole-project checks are too slow per edit, so they run once per turn on Stop.
+// Dual protocol: Claude Code (stderr + exit 2) and Antigravity (stdout JSON + exit 0).
 const { spawnSync } = require('child_process');
 const { existsSync, readFileSync } = require('fs');
 const path = require('path');
 
 const input = JSON.parse(readFileSync(0, 'utf8'));
-const root = input.cwd;
+const isAntigravity = 'hookEventName' in input || 'continuationActive' in input;
+const allowStop = () => {
+  if (isAntigravity) process.stdout.write(JSON.stringify({ decision: 'allow' }));
+  process.exit(0);
+};
 
-// Second Stop in a row means Claude already got one retry; blocking again risks an endless loop.
-if (input.stop_hook_active) process.exit(0);
+// Second Stop in a row means agent already got one retry; blocking again risks an endless loop.
+if (input.stop_hook_active || input.continuationActive) allowStop();
+if (
+  isAntigravity &&
+  ((input.terminationReason && input.terminationReason !== 'NO_TOOL_CALL') || input.fullyIdle === false)
+) {
+  allowStop();
+}
+
+const root = input.cwd || (input.workspacePaths && input.workspacePaths[0]);
+if (!root || !existsSync(root)) allowStop();
 
 const status = spawnSync('git status --porcelain', { cwd: root, shell: true, encoding: 'utf8' });
 const changed = status.stdout || '';
@@ -33,7 +47,12 @@ if (/\.py$/m.test(changed) && existsSync(pyproject) && run('uv --version').statu
   }
 }
 
-if (failures.length === 0) process.exit(0);
+if (failures.length === 0) allowStop();
 
-process.stderr.write(`Fix before finishing:\n${failures.join('\n')}`);
+const message = `Fix before finishing:\n${failures.join('\n')}`;
+if (isAntigravity) {
+  process.stdout.write(JSON.stringify({ decision: 'continue', reason: message }));
+  process.exit(0);
+}
+process.stderr.write(message);
 process.exit(2);

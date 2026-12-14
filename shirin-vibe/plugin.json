@@ -1,0 +1,12 @@
+{
+  "name": "shirin-vibe",
+  "displayName": "Shirin's Vibe",
+  "version": "4.7.0",
+  "description": "Branch cleanup (project rules, simplify, readability, dedupe), codebase cleanup (adds comment cleanup, UI primitive extraction), deslop, architecture review, DB, security and performance audits, gone-branch pruning, /new-project scaffolding, plus TypeScript and Python check hook.",
+  "author": { "name": "SDPSDPSDPSDPSDPSDP" },
+  "suggestedPrompts": [
+    "Run branch cleanup on this branch",
+    "Run codebase cleanup across all tracked files",
+    "Audit this app for AI slop with deslop"
+  ]
+}

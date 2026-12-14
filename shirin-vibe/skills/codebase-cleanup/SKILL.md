@@ -25,7 +25,7 @@ Run each skill in order, passing it the in-scope file list. Apply only justified
 
 Each check fixes what it is confident about and returns a numbered "needs your go-ahead" list instead of stopping to ask. Collect those lists. Do not ask the user anything until the final report.
 
-**Models:** every check subagent (steps 1-13) uses `model: sonnet`, except `architecture-review` and the security audit, which use `model: opus` - they reason across the whole codebase and run rarely.
+**Models:** every check subagent (steps 1-13) uses `model: sonnet`, except `architecture-review` and the security audit, which use `model: opus` (in Antigravity use `TypeName: self` with `Model: inherit`, and `Model: pro` for those two) - they reason across the whole codebase and run rarely.
 
 1. `sync-template-rules` - repo-wide, ignores file scope. Syncs rules plus their enforcers (hooks, lint, rule tests, CI) and moves root folders that break the template layout. Runs first so later checks enforce the latest rules. Fixes violations of the new enforcers itself, possibly with its own parallel agents on disjoint files; wait for it to finish.
 2. `project-rules`
