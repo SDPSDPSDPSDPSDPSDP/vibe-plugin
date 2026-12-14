@@ -1,10 +1,12 @@
 # shirin-vibe
 
-Claude Code plugin marketplace with Shirin's skills and hooks. Public on purpose:
+Claude Code and Antigravity plugin with Shirin's skills and hooks. Public on purpose:
 it holds no project code and no internal infrastructure details. Projects are
 scaffolded from the private template repo with `/new-project`.
 
 ## Install
+
+### Claude Code
 
 Projects from the template enable it through `.claude/settings.json`. Elsewhere:
 
@@ -12,6 +14,20 @@ Projects from the template enable it through `.claude/settings.json`. Elsewhere:
 /plugin marketplace add SDPSDPSDPSDPSDPSDP/vibe-template
 /plugin install shirin-vibe@shirin-vibe
 ```
+
+### Antigravity
+
+Point `~/.gemini/config/plugins.json` at your local clone (scans one level deep and picks up `shirin-vibe/plugin.json` live):
+
+```json
+{
+  "entries": [
+    { "path": "~/Code/Common/Claude Plugin" }
+  ]
+}
+```
+
+Or copy `shirin-vibe/` to `~/.gemini/config/plugins/shirin-vibe/`.
 
 ## Contents
 
