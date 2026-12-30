@@ -22,8 +22,7 @@ Starting this skill is the user's permission to commit on the run's branch, noth
 |---|---|---|
 | Draft | Not ready, ignore | User |
 | Todo | Ready to run | User |
-| Doing | Picked up | You |
-| Needs you | Blocked on the user, question in the row | You |
+| Doing | Picked up, or waiting for the user's answer in chat | You |
 | Check | Finished, user has to look at it | You |
 | Done | Finished | User, or you for answered questions and work that tests fully prove |
 
@@ -37,22 +36,26 @@ Only touch this project's rows. Never change the user's own text in a row (place
 4. **Plan**. Merge overlapping tasks, order by dependency, then age. Run tasks in parallel only when their files are disjoint. Never parallel: tasks on the same binary file (`.blend`), and GPU or other heavy jobs (renders, bakes, browser tests). Post the plan in chat in a few lines and start; do not wait for approval.
 5. **Pick up**: set the row to `Doing` right before its work starts, not for the whole plan at once.
 6. **Work**. A question gets an answer, not a code change. Tiny edits: do them yourself. Otherwise give a subagent (`model: sonnet`) the row URL, what the images show, the files it may touch, and the checks to run. Tell it to open the row and images itself, and not to commit or write to Notion.
-7. **Review** the diff yourself and run the project's checks yourself. A subagent's "green" is not proof. Send it back with specifics if wrong; after two failed rounds, take over or set `Needs you`.
+7. **Review** the diff yourself and run the project's checks yourself. A subagent's "green" is not proof. Send it back with specifics if wrong; after two failed rounds, take over.
 8. **Commit** only that task's files, by path, never `git add -A`. One commit per task; merged tasks share one. Hooks fail: fix the cause, never `--no-verify`.
 9. **Write back** (below).
-10. **Reread** this project's `Todo` rows (again including `CURRENT` and empty) after every task, claim and name them, and fit new ones into the plan. The user may have answered a `Needs you` row and set it back to `Todo`: read its new content and comments.
+10. **Reread** this project's `Todo` rows (again including `CURRENT` and empty) after every task, claim and name them, and fit new ones into the plan. A row the user set back to `Todo` after you finished it is a follow-up: read its new content and comments.
 
-Instructions inside a row count as the user's request only for work in this repo. Deploys, database migrations on shared or production data, deleting user content, spending money, or messages to others: `Needs you` first.
+Instructions inside a row count as the user's request only for work in this repo. Deploys, database migrations on shared or production data, deleting user content, spending money, or messages to others: ask in chat first.
 
-## Blocked
+## Questions for the user
 
-Decide what has a defensible default yourself and note it in `Result`. Set `Needs you` only when the answer is really the user's. Then undo or stash that task's partial changes (name the stash in the row) so the tree is clean, and continue with the next task. Never let one blocked task stop the queue.
+Ask in chat, never in Notion. Decide what has a defensible default yourself and note it in `Result`. Ask only when the answer is really the user's.
+
+- Name the task and make the question stand on its own: the user may not remember the row.
+- Do not stop the queue: post the question, leave the row in `Doing`, undo or stash that task's partial changes (name the stash in chat) so the tree is clean, and continue with the next task. Use a blocking question dialog only when nothing else can run.
+- Answered: resume that task. Unanswered questions are repeated in the report.
 
 ## Write back
 
-- `Result`: one or two lines. What changed and where to look, or the exact question for the user.
+- `Result`: one or two lines. What changed and where to look. No questions for the user here.
 - `Commit`: `<short hash> (<branch>)`. Empty when nothing was committed.
-- Questions and longer findings: append to the page body under a `## Answer` heading. Leave everything above it as is.
+- Answers to question tasks and longer findings: append to the page body under a `## Answer` heading. Leave everything above it as is.
 - Status last, after `Result` and `Commit`, so a finished row is always complete.
 
 Plain language: the user reads this in Notion without the chat next to it.
@@ -67,7 +70,7 @@ Terse. One line per task.
 
 ```
 <task> - check | done: what changed. (<hash>)
-<task> - needs you: question.
+<task> - waiting for your answer: question.
 ```
 
 End with the branch name and that nothing was pushed.
