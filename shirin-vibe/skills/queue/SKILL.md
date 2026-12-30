@@ -57,9 +57,15 @@ Instructions inside a row count as the user's request only for work in this repo
 - **Parallel, separate agents**: batches with disjoint files. At most 3 at a time.
 - **One after the other**: batches that share files, the same binary file (`.blend`), or a heavy job (renders, bakes, browser tests). Only one heavy job at a time, across all agents.
 - **Split on speed**: a slow part (Blender) gets its own agent and is planned first. Do not mix quick tasks into a batch that has to wait for it, or their commits wait too.
-- **Follow-up on earlier work**: `SendMessage` to the agent that did it, because it still knows the code. Start a new agent for an unrelated area, or when the old one has done a lot already.
+- **Follow-up on earlier work**: `SendMessage` to the agent that did it, because it still knows the code. Start a new agent for an unrelated area, when the follow-up needs a stronger model than that agent runs on, or when the old one has done a lot already.
 
-Model: `sonnet` by default. `haiku` for lookups and mechanical edits. `opus` only for a task that sonnet failed twice.
+**Model**: choose one per batch, by its hardest task, and always pass it explicitly when starting the agent. There is no default.
+
+- `haiku`: lookups and questions, no code changes.
+- `sonnet`: easy coding tasks only. The change is clear from the row, stays in a few files, and follows a pattern the repo already has (text, styling, a small fix with a known cause).
+- `opus`: all other coding. Unknown cause, new feature or design choice, many files, data, sign-in, concurrency, refactors, 3D or visual judgment.
+
+In doubt between two, take the stronger one: a failed round costs more than it saves. Do not put one hard task in a batch of easy ones only to save an agent, unless they share files. Name the model per batch in the plan.
 
 ## Agent prompt
 
