@@ -21,8 +21,13 @@ Only exceptions: a one-line change whose file and line you already know, and a q
 
 ## Setup
 
-1. **Database**: search Notion for the database titled `Queue` (parent page `Projects`) and fetch it for its `collection://` URL and schema. Not found or Notion unavailable: stop and say so.
-2. **Project**: resolve the current repo with `find_project` of the `my-projects` MCP. Its title is the `Project` option. No matching option: ask, never guess. **This project's rows** means everywhere below: `Project` is that title, `CURRENT`, or empty. The user often does not classify tasks, so always query all three.
+The query for this project's rows is the first Notion call. Nothing before it searches Notion or fetches the database: the id and the schema never change.
+
+1. **Local facts**, in one shell call: `~/.claude/queue.json`, `git status --short`, the current branch. The file holds `data_source` (the `collection://` URL of the database) and `projects` (repo folder path to `Project` option). It stays on this machine, because this skill is public.
+   - File or `data_source` missing: search Notion once for the database titled `Queue` (parent page `Projects`), and save its `data_source_url` from the search result. Not found or Notion unavailable: stop and say so.
+   - Folder missing in `projects`: resolve the repo with `find_project` of the `my-projects` MCP, and save its title. No matching option: ask, never guess.
+   - The query fails on an unknown database, property or option: fetch the database once, correct the file, and go on.
+2. **Query**: run Loop step 1, with `Doing` added to the status filter so that leftovers come along. **This project's rows** means everywhere below: `Project` is that title, `CURRENT`, or empty. The user often does not classify tasks, so always query all three. Property types: `Name` title, `Project` select, `Status` status, `Commit` text, `Created` created_time.
 3. **Repo**: read the project's agent rules. Working tree must be clean; if not, stop and ask what to do with the changes. On the default branch, create one branch for the run (`queue-<yyyy-mm-dd>`, add a suffix if taken). On another branch, stay there.
 4. **Leftovers**: rows in `Doing` with this project's title come from an interrupted run, unless another queue session is active on this project (ask if unsure). Check `git log` for their commit: found, finish the row; not found, set it back to `Todo`.
 
