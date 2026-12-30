@@ -17,17 +17,17 @@ Projects from the template enable it through `.claude/settings.json`. Elsewhere:
 
 ### Antigravity
 
-Point `~/.gemini/config/plugins.json` at your local clone (scans one level deep and picks up `shirin-vibe/plugin.json` live):
+Point `~/.gemini/config/plugins.json` at parent directory of your local clone with full path (scans one level deep and picks up `shirin-vibe/plugin.json` live):
 
 ```json
 {
   "entries": [
-    { "path": "~/Code/Common/Claude Plugin" }
+    { "path": "/path/to/claude-plugin" }
   ]
 }
 ```
 
-Or copy `shirin-vibe/` to `~/.gemini/config/plugins/shirin-vibe/`.
+On Windows use forward-slash drive path (`"C:/path/to/claude-plugin"`). Or copy `shirin-vibe/` to `~/.gemini/config/plugins/shirin-vibe/`.
 
 ## Contents
 
@@ -40,5 +40,5 @@ Or copy `shirin-vibe/` to `~/.gemini/config/plugins/shirin-vibe/`.
 | `/deslop`, `/architecture-review`, `/db-audit` | Audits: fix what is safe, list what needs your go-ahead |
 | `/agent-ready` | Research current agentic coding best practice online, then improve the codebase for it |
 | `/extract-ui-primitives` | Move every generic UI piece into its own primitive component, even if used once |
-| `/prune-branches` | Delete local branches whose remote is gone |
+| `/prune-branches` | Delete local branches whose remote is gone or whose work is merged, list doubtful ones |
 | Stop hook | `tsc --noEmit` (TypeScript) / `ruff` + `mypy` (Python) on changed projects |

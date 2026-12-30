@@ -1,6 +1,6 @@
 ---
 name: codebase-cleanup
-description: Clean up the entire codebase - sync rules from the template, enforce project rules, simplify, readability, strip stale comments, extract UI primitives, dedupe across all tracked source files, then run deslop, architecture review, DB, security and performance audits, then agent-ready (researches agentic coding best practice online) (each fixes what it can), then prune gone local branches. Scope defaults to the whole codebase, or a folder/path the user names. Use when the user says "clean the codebase", "codebase cleanup", "clean everything", "run codebase cleanup on <folder>", or /codebase-cleanup.
+description: Clean up the entire codebase - sync rules from the template, enforce project rules, simplify, readability, strip stale comments, extract UI primitives, dedupe across all tracked source files, then run deslop, architecture review, DB, security and performance audits, then agent-ready (researches agentic coding best practice online) (each fixes what it can), then prune gone and merged local branches. Scope defaults to the whole codebase, or a folder/path the user names. Use when the user says "clean the codebase", "codebase cleanup", "clean everything", "run codebase cleanup on <folder>", or /codebase-cleanup.
 ---
 
 # Codebase Cleanup
@@ -40,7 +40,7 @@ Each check fixes what it is confident about and returns a numbered "needs your g
 11. Security audit - no skill. Subagent prompt: "Do a complete security audit of this codebase like an expert. Follow the Fix or ask rules in the `db-audit` skill."
 12. Performance audit - no skill. Subagent prompt: "Do a complete performance audit of this codebase like an expert. Follow the Fix or ask rules in the `db-audit` skill."
 13. `agent-ready` - repo-wide, ignores file scope. Last check, so it sees the final code and rules.
-14. `prune-branches` - repo-wide, ignores file scope. Runs last; deletes without asking.
+14. `prune-branches` - repo-wide, ignores file scope. Runs last; deletes gone and provably merged branches without asking, lists doubtful ones.
 
 Steps 8-13 cover the whole codebase by default. If the user named a scope, tell them to limit the work to those paths.
 
