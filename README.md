@@ -42,4 +42,5 @@ On Windows use forward-slash drive path (`"C:/path/to/claude-plugin"`). Or copy 
 | `/extract-ui-primitives` | Move every generic UI piece into its own primitive component, even if used once |
 | `/prune-branches` | Delete local branches whose remote is gone or whose work is merged, list doubtful ones |
 | `/queue` | Work through the project's tasks in the Notion `Queue` database: group them, hand every group to an agent, commit, update the rows |
+| `/session-retro` | Evaluate the conversation at its end: what went wrong, why, and which rule, template or skill change prevents it. Applies the fixes you pick |
 | Stop hook | `tsc --noEmit` (TypeScript) / `ruff` + `mypy` (Python) on changed projects |
