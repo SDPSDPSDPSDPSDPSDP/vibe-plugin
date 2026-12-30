@@ -41,4 +41,5 @@ On Windows use forward-slash drive path (`"C:/path/to/claude-plugin"`). Or copy 
 | `/agent-ready` | Research current agentic coding best practice online, then improve the codebase for it |
 | `/extract-ui-primitives` | Move every generic UI piece into its own primitive component, even if used once |
 | `/prune-branches` | Delete local branches whose remote is gone or whose work is merged, list doubtful ones |
+| `/queue` | Work through the project's tasks in the Notion `Queue` database: plan, delegate, commit per task, write results back |
 | Stop hook | `tsc --noEmit` (TypeScript) / `ruff` + `mypy` (Python) on changed projects |
