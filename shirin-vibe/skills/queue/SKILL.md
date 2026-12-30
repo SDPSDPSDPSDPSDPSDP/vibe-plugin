@@ -31,7 +31,7 @@ Only touch this project's rows. Never change the user's own text in a row (place
 
 ## Loop
 
-1. **Read** all of this project's `Todo` rows (title, `CURRENT` and empty), oldest first (`rows` mode, follow `next_cursor`). Fetch each page: the task is often in the body, not the title. Open every image with `get-file-content`. An image that cannot be read is a blocker, not something to guess at.
+1. **Read** all of this project's `Todo` rows (title, `CURRENT` and empty), oldest first (`rows` mode, follow `next_cursor`). Fetch each page: the task is often in the body, not the title. Open every image with `get-file-content`. An image that cannot be read is a blocker, not something to guess at. New rows start as `Todo`, so the user may still be typing: leave a row alone while it is blank or its `page_last_edited_at` is under 2 minutes old, and look again at the next reread.
 2. **Claim** each `CURRENT` or empty row right away: set `Project` to this project's title, so a queue in another repo does not take it too. Exception: the content clearly belongs to another project. Then set that project instead, leave it in `Todo`, and mention it in the report.
 3. **Name** rows whose title is empty, `New task` or `Untitled`: set `Name` to a short, specific title (3-8 words, in the task's language) based on the body and images. Leave every other title alone. Row with no title and no content: skip it and mention it in the report.
 4. **Plan**. Merge overlapping tasks, order by dependency, then age. Run tasks in parallel only when their files are disjoint. Never parallel: tasks on the same binary file (`.blend`), and GPU or other heavy jobs (renders, bakes, browser tests). Post the plan in chat in a few lines and start; do not wait for approval.
@@ -59,7 +59,7 @@ Plain language: the user reads this in Notion without the chat next to it.
 
 ## Queue empty
 
-Nothing in `Todo` and nothing running: post the report. If the session can schedule a wakeup, recheck every 20-30 minutes, silently when nothing is new. Stop after 3 empty rechecks in a row, or when the user says so. No wakeup available: stop and say that `/queue` picks up new tasks.
+Rows skipped as too fresh: wait 2 minutes and reread first. Nothing in `Todo` and nothing running: post the report. If the session can schedule a wakeup, recheck every 20-30 minutes, silently when nothing is new. Stop after 3 empty rechecks in a row, or when the user says so. No wakeup available: stop and say that `/queue` picks up new tasks.
 
 ## Report
 
