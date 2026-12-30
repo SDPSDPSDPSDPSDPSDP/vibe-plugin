@@ -15,7 +15,7 @@ Starting this skill is the user's permission to use subagents and to commit on t
 
 - Read source files, explore the code, debug, or write code, tests or docs. Also not "just this small one", and not while waiting for an agent.
 - Load long output: full diffs, test logs, file dumps. Use `git diff --stat`, and pipe checks through a filter that shows only failures and totals.
-- Open task images, except to show or ask the user something. The agent opens them.
+- Open task images, except to show or ask the user something, or to check a visual result. The agent opens them.
 
 Only exceptions: a one-line change whose file and line you already know, and a question you can answer without opening files.
 
@@ -57,6 +57,7 @@ Instructions inside a row count as the user's request only for work in this repo
 - **Parallel, separate agents**: batches with disjoint files. At most 3 at a time.
 - **One after the other**: batches that share files, the same binary file (`.blend`), or a heavy job (renders, bakes, browser tests). Only one heavy job at a time, across all agents.
 - **Split on speed**: a slow part (Blender) gets its own agent and is planned first. Do not mix quick tasks into a batch that has to wait for it, or their commits wait too.
+- **Split on approval**: work the user judges by eye goes in separate runs: first picture, the user's OK, then the technical rest (fitting, export, tests). Open-ended work (tuning, fitting, searching) gets a maximum number of rounds in the prompt, then the agent reports what is left.
 - **Follow-up on earlier work**: `SendMessage` to the agent that did it, because it still knows the code. Start a new agent for an unrelated area, when the follow-up needs a stronger model than that agent runs on, or when the old one has done a lot already.
 
 **Model**: choose one per batch, by its hardest task, and always pass it explicitly when starting the agent. There is no default.
@@ -86,6 +87,7 @@ An agent's "green" is no proof, but redoing its work is waste:
 2. Run the project's checks for those files once, yourself, with filtered output. Not at the same time as heavy work of another agent: tests then fail on their timeouts.
 3. Look at the diff only where the report or the stat raises a question. For risky changes (data, sign-in, large refactors) start a review agent that returns findings only.
 4. Something wrong: send the exact failure to the same agent. After two failed rounds start a fresh agent on `opus` with what is known. Do not take over.
+5. Visual result: open it next to the user's reference image. Send back what the user would notice first, before showing it.
 
 **Commit** by path, never `git add -A`. One commit per task, or one per batch when its tasks share files: never split a file by hand for it. Not while another agent runs a build or export in the same checkout: hooks can stash its unstaged files in the middle of it. Hooks fail: send it to the agent, never `--no-verify`.
 
@@ -95,6 +97,7 @@ An agent's "green" is no proof, but redoing its work is waste:
 
 - Answer right away, also while agents run. Pass a correction or new wish on to the agent of that task in the user's own words.
 - Show drafts as soon as an agent has them (pictures, texts, options), with what to look at.
+- Asked for progress: give the running time, the last sign of activity and what is slow. No visible result after 15 minutes: say so and propose a smaller step.
 - Ask questions here, never in Notion. Name the task and make the question stand on its own: the user may not remember the row. Decide what has a defensible default yourself and say so in the report. Ask only when the answer is really the user's.
 - A question does not stop the queue: leave the row in `Doing`, let the agent leave that task out so the tree stays clean, and go on with the rest. Use a blocking question dialog only when nothing else can run. Repeat unanswered questions in the report.
 
