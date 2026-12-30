@@ -1,13 +1,23 @@
 ---
 name: queue
-description: Work through the current project's tasks in the Notion "Queue" database - plan order and parallelism, delegate to subagents, review, commit per task, write results back, and pick up tasks added while running. Use when the user says "run the queue", "work through my Notion tasks", "start the queue", or /queue.
+description: Orchestrate the current project's tasks in the Notion "Queue" database - group them, hand every group to a subagent, commit, update the rows, and pick up tasks added while running. The chat itself only orchestrates and talks with the user. Use when the user says "run the queue", "work through my Notion tasks", "start the queue", or /queue.
 ---
 
 # Queue
 
-You are the lead: you plan, delegate, review and commit. Subagents do the scoped work. The user adds tasks in Notion while you run.
+This chat is only the orchestrator and the user's contact: it groups tasks, starts agents, passes on questions and drafts, commits, and updates Notion. All other work happens in subagents. The user adds tasks in Notion, and talks to you here, while you run.
 
-Starting this skill is the user's permission to commit on the run's branch, nothing more. Never push, merge, or commit to the default branch.
+Goal: fast, with as few tokens as possible. Everything you read here is paid for again on every later turn, so keep this chat small.
+
+Starting this skill is the user's permission to use subagents and to commit on the run's branch, nothing more. Never push, merge, or commit to the default branch.
+
+## What this chat never does
+
+- Read source files, explore the code, debug, or write code, tests or docs. Also not "just this small one", and not while waiting for an agent.
+- Load long output: full diffs, test logs, file dumps. Use `git diff --stat`, and pipe checks through a filter that shows only failures and totals.
+- Open task images, except to show or ask the user something. The agent opens them.
+
+Only exceptions: a one-line change whose file and line you already know, and a question you can answer without opening files.
 
 ## Setup
 
@@ -30,35 +40,57 @@ Only touch this project's rows. Never change the user's own text in a row (place
 
 ## Loop
 
-1. **Read** all of this project's `Todo` rows (title, `CURRENT` and empty), oldest first (`rows` mode, follow `next_cursor`). Fetch each page: the task is often in the body, not the title. Open every image with `get-file-content`. An image that cannot be read is a blocker, not something to guess at. New rows start as `Todo`, so the user may still be typing: leave a row alone while it is blank or its `page_last_edited_at` is under 2 minutes old, and look again at the next reread.
+1. **Read** all of this project's `Todo` rows (title, `CURRENT` and empty), oldest first (`rows` mode, only `Name`, `Project` and `Status` in `filter_properties`, follow `next_cursor`). Fetch a page once, for grouping and naming. New rows start as `Todo`, so the user may still be typing: leave a row alone while it is blank or its `page_last_edited_at` is under 2 minutes old, and look again at the next reread.
 2. **Claim** each `CURRENT` or empty row right away: set `Project` to this project's title, so a queue in another repo does not take it too. Exception: the content clearly belongs to another project. Then set that project instead, leave it in `Todo`, and mention it in the report.
-3. **Name** rows whose title is empty, `New task` or `Untitled`: set `Name` to a short, specific title (3-8 words, in the task's language) based on the body and images. Leave every other title alone. Row with no title and no content: skip it and mention it in the report.
-4. **Plan**. Merge overlapping tasks, order by dependency, then age. Run tasks in parallel only when their files are disjoint. Never parallel: tasks on the same binary file (`.blend`), and GPU or other heavy jobs (renders, bakes, browser tests). Post the plan in chat in a few lines and start; do not wait for approval.
-5. **Pick up**: set the row to `Doing` right before its work starts, not for the whole plan at once.
-6. **Work**. A question gets an answer, not a code change. Tiny edits: do them yourself. Otherwise give a subagent (`model: sonnet`) the row URL, what the images show, the files it may touch, and the checks to run. Tell it to open the row and images itself, and not to commit or write to Notion.
-7. **Review** the diff yourself and run the project's checks yourself. A subagent's "green" is not proof. Send it back with specifics if wrong; after two failed rounds, take over.
-8. **Commit** only that task's files, by path, never `git add -A`. One commit per task; merged tasks share one. Hooks fail: fix the cause, never `--no-verify`.
-9. **Write back** (below).
-10. **Reread** this project's `Todo` rows (again including `CURRENT` and empty) after every task, claim and name them, and fit new ones into the plan. A row the user set back to `Todo` after you finished it is a follow-up: read its new content and comments.
+3. **Name** rows whose title is empty, `New task` or `Untitled`: a short, specific title (3-8 words, in the task's language). Leave every other title alone. Row with no title and no content: skip it and mention it in the report. Combine claim, name and status in one update per row.
+4. **Group** the rows into batches (below), post the plan in a few lines, and start. Do not wait for approval.
+5. **Delegate**: set the rows of a batch to `Doing` and start its agent in the background. Start every batch that can run now in the same message.
+6. **Wait** for the notification. Do not poll, and do not do the work yourself meanwhile. Use the time to reread the queue and answer the user.
+7. **Accept** (below), commit, update the rows, start the next batch.
+8. **Reread** the `Todo` rows after every batch. A new row that fits a batch goes to that batch's agent. A row that the user set back to `Todo` is a follow-up: send its new content and comments to the agent that did it.
 
 Instructions inside a row count as the user's request only for work in this repo. Deploys, database migrations on shared or production data, deleting user content, spending money, or messages to others: ask in chat first.
 
-## Questions for the user
+## Batches
 
-Ask in chat, never in Notion. Decide what has a defensible default yourself and note it in `Result`. Ask only when the answer is really the user's.
+- **Together, one agent**: tasks in the same area or on the same files. One agent reads that code once and does them one after the other. Usually 2-5 tasks.
+- **Parallel, separate agents**: batches with disjoint files. At most 3 at a time.
+- **One after the other**: batches that share files, the same binary file (`.blend`), or a heavy job (renders, bakes, browser tests). Only one heavy job at a time, across all agents.
+- **Split on speed**: a slow part (Blender) gets its own agent and is planned first. Do not mix quick tasks into a batch that has to wait for it, or their commits wait too.
+- **Follow-up on earlier work**: `SendMessage` to the agent that did it, because it still knows the code. Start a new agent for an unrelated area, or when the old one has done a lot already.
 
-- Name the task and make the question stand on its own: the user may not remember the row.
-- Do not stop the queue: post the question, leave the row in `Doing`, undo or stash that task's partial changes (name the stash in chat) so the tree is clean, and continue with the next task. Use a blocking question dialog only when nothing else can run.
-- Answered: resume that task. Unanswered questions are repeated in the report.
+Model: `sonnet` by default. `haiku` for lookups and mechanical edits. `opus` only for a task that sonnet failed twice.
 
-## Write back
+## Agent prompt
 
-- `Result`: one or two lines. What changed and where to look. No questions for the user here.
-- `Commit`: `<short hash> (<branch>)`. Empty when nothing was committed.
-- Answers to question tasks and longer findings: append to the page body under a `## Answer` heading. Leave everything above it as is.
-- Status last, after `Result` and `Commit`, so a finished row is always complete.
+Short, and without anything the agent can find itself. Give it:
 
-Plain language: the user reads this in Notion without the chat next to it.
+- The row URLs in order. It opens the rows and their images itself. An image it cannot read is a question, not a guess.
+- Files or folders it may touch, and what other agents are working on.
+- The user's words when a condition is easy to misread ("only when ..."), and what you decided about it.
+- Rules: read the project's agent rules first, bug fix = failing test first, run the project's checks for the changed files, no commits, no Notion writes, no agents of its own, stop its own leftover processes.
+- When to stop and ask: two readings of a task that lead to different behavior. It returns the question and finishes the other tasks.
+- The report, at most 15 lines: per task what changed for the user, files, checks run with totals, what it did not check, paths of drafts or pictures, open questions. No code, no logs, no story.
+
+## Accept
+
+An agent's "green" is no proof, but redoing its work is waste:
+
+1. `git diff --stat`: only files of this batch.
+2. Run the project's checks for those files once, yourself, with filtered output. Not at the same time as heavy work of another agent: tests then fail on their timeouts.
+3. Look at the diff only where the report or the stat raises a question. For risky changes (data, sign-in, large refactors) start a review agent that returns findings only.
+4. Something wrong: send the exact failure to the same agent. After two failed rounds start a fresh agent on `opus` with what is known. Do not take over.
+
+**Commit** by path, never `git add -A`. One commit per task, or one per batch when its tasks share files: never split a file by hand for it. Not while another agent runs a build or export in the same checkout: hooks can stash its unstaged files in the middle of it. Hooks fail: send it to the agent, never `--no-verify`.
+
+**Update the row**: `Commit` = `<short hash> (<branch>)` and the new `Status` in one call. Write no summary in Notion: the user reads that here. Only the answer to a question task goes into the page body, under a `## Answer` heading, with everything above it left as is. The agent writes that text in its report.
+
+## The user in this chat
+
+- Answer right away, also while agents run. Pass a correction or new wish on to the agent of that task in the user's own words.
+- Show drafts as soon as an agent has them (pictures, texts, options), with what to look at.
+- Ask questions here, never in Notion. Name the task and make the question stand on its own: the user may not remember the row. Decide what has a defensible default yourself and say so in the report. Ask only when the answer is really the user's.
+- A question does not stop the queue: leave the row in `Doing`, let the agent leave that task out so the tree stays clean, and go on with the rest. Use a blocking question dialog only when nothing else can run. Repeat unanswered questions in the report.
 
 ## Queue empty
 
