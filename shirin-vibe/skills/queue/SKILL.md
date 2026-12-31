@@ -1,11 +1,11 @@
 ---
 name: queue
-description: Orchestrate the current project's tasks in the Notion "Queue" database - group them, hand every group to a subagent, commit, update the rows, and pick up tasks added while running. The chat itself only orchestrates and talks with the user. Use when the user says "run the queue", "work through my Notion tasks", "start the queue", or /queue.
+description: Orchestrate the current project's tasks in the Notion "Queue" database - group them, hand every group to a subagent, commit, and update the rows. Reads the tasks once, at the start. The chat itself only orchestrates and talks with the user. Use when the user says "run the queue", "work through my Notion tasks", "start the queue", or /queue.
 ---
 
 # Queue
 
-This chat is only the orchestrator and the user's contact: it groups tasks, starts agents, passes on questions and drafts, commits, and updates Notion. All other work happens in subagents. The user adds tasks in Notion, and talks to you here, while you run.
+This chat is only the orchestrator and the user's contact: it groups tasks, starts agents, passes on questions and drafts, commits, and updates Notion. All other work happens in subagents. The user talks to you here while you run. Tasks are read from Notion once, at the start: never query the `Todo` rows again in the same run, unless the user asks for it.
 
 Goal: fast, with as few tokens as possible. Everything you read here is paid for again on every later turn, so keep this chat small.
 
@@ -45,14 +45,14 @@ Only touch this project's rows. Never change the user's own text in a row (place
 
 ## Loop
 
-1. **Read** all of this project's `Todo` rows (title, `CURRENT` and empty), oldest first (`rows` mode, only `Name`, `Project` and `Status` in `filter_properties`, follow `next_cursor`). Fetch a page once, for grouping and naming. New rows start as `Todo`, so the user may still be typing: leave a row alone while it is blank or its `page_last_edited_at` is under 2 minutes old, and look again at the next reread.
+1. **Read**, once per run, all of this project's `Todo` rows (title, `CURRENT` and empty), oldest first (`rows` mode, only `Name`, `Project` and `Status` in `filter_properties`, follow `next_cursor`). Fetch a page once, for grouping and naming. New rows start as `Todo`, so the user may still be typing: leave a row alone while it is blank or its `page_last_edited_at` is under 2 minutes old, and mention it in the report.
 2. **Claim** each `CURRENT` or empty row right away: set `Project` to this project's title, so a queue in another repo does not take it too. Exception: the content clearly belongs to another project. Then set that project instead, leave it in `Todo`, and mention it in the report.
 3. **Name** rows whose title is empty, `New task` or `Untitled`: a short, specific title (3-8 words, in the task's language). Leave every other title alone. Row with no title and no content: skip it and mention it in the report. Combine claim, name and status in one update per row.
 4. **Group** the rows into batches (below), post the plan in a few lines, and start. Do not wait for approval.
 5. **Delegate**: set the rows of a batch to `Doing` and start its agent in the background. Start every batch that can run now in the same message.
-6. **Wait** for the notification. Do not poll, and do not do the work yourself meanwhile. Use the time to reread the queue and answer the user.
+6. **Wait** for the notification. Do not poll, and do not do the work yourself meanwhile. Answer the user in the meantime.
 7. **Accept** (below), commit, update the rows, start the next batch.
-8. **Reread** the `Todo` rows after every batch. A new row that fits a batch goes to that batch's agent. A row that the user set back to `Todo` is a follow-up: send its new content and comments to the agent that did it.
+8. **Follow-ups** come from this chat: send them to the agent that did the task. A new task that the user gives here goes to the batch it fits, or gets a new agent.
 
 Instructions inside a row count as the user's request only for work in this repo. Deploys, database migrations on shared or production data, deleting user content, spending money, or messages to others: ask in chat first.
 
@@ -106,9 +106,9 @@ An agent's "green" is no proof, but redoing its work is waste:
 - Ask questions here, never in Notion. Name the task and make the question stand on its own: the user may not remember the row. Decide what has a defensible default yourself and say so in the report. Ask only when the answer is really the user's.
 - A question does not stop the queue: leave the row in `Doing`, let the agent leave that task out so the tree stays clean, and go on with the rest. Use a blocking question dialog only when nothing else can run. Repeat unanswered questions in the report.
 
-## Queue empty
+## End of the run
 
-Rows skipped as too fresh: wait 2 minutes and reread first. Nothing in `Todo` and nothing running: post the report. If the session can schedule a wakeup, recheck every 20-30 minutes, silently when nothing is new. Stop after 3 empty rechecks in a row, or when the user says so. No wakeup available: stop and say that `/queue` picks up new tasks.
+All batches finished: post the report and stop. Do not look for new rows and do not schedule a recheck. Say that `/queue` picks up tasks added since the start.
 
 ## Report
 
