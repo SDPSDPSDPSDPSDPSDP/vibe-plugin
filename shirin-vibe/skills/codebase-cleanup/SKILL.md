@@ -1,6 +1,6 @@
 ---
 name: codebase-cleanup
-description: Clean up the entire codebase - sync rules from the template, enforce project rules, simplify, readability, strip stale comments, extract UI primitives, dedupe across all tracked source files, then run deslop, architecture review, DB, security and performance audits, then agent-ready (researches agentic coding best practice online) (each fixes what it can), then prune gone and merged local branches. Scope defaults to the whole codebase, or a folder/path the user names. Use when the user says "clean the codebase", "codebase cleanup", "clean everything", "run codebase cleanup on <folder>", or /codebase-cleanup.
+description: Clean up the entire codebase - sync rules from the template, enforce project rules, simplify, readability, strip stale comments, extract UI primitives, dedupe across all tracked source files, then run deslop, architecture review, DB, security and performance audits, then agent-ready (researches agentic coding best practice online) (each fixes what it can), then prune gone and merged local branches. Commits after every check. Scope defaults to the whole codebase, or a folder/path the user names. Use when the user says "clean the codebase", "codebase cleanup", "clean everything", "run codebase cleanup on <folder>", or /codebase-cleanup.
 ---
 
 # Codebase Cleanup
@@ -16,6 +16,24 @@ Scope comes from the user. Always follow what they ask for:
 Scope is where to look first, not a limit. Fix issues found outside scope or pre-existing issues too.
 
 Drop non-source files: lockfiles, generated code, build output, vendored deps, binaries, images, fonts, migrations. Pass the remaining list to each check.
+
+## Commits
+
+Starting this skill is the user's permission to commit on the working branch, nothing more. Never push, merge, or commit to the default branch.
+
+**Before the first check:** the working tree must be clean (`git status --short`). If not, stop and ask what to do with the changes. On the default branch: create one branch for the run (`codebase-cleanup-<yyyy-mm-dd>`, add a suffix if taken). On another branch, stay there.
+
+**Each check commits its own work** before the next one starts. Put these rules in every check subagent's prompt (no subagents: follow them yourself):
+
+- Run the project's checks for the changed files first. Commit only when they pass.
+- One commit per check. Split only when its changes are clearly unrelated and do not share files. No changes: no commit.
+- Stage by path, never `git add -A`. Follow the repo's commit message style and name what changed, not only the check.
+- Hook fails: fix the cause, never `--no-verify`. Never amend or rewrite earlier commits.
+- A check that starts its own agents: those agents do not commit, the check's subagent does.
+- Leave the working tree clean. Cannot get a change to pass: undo only that change and report it.
+- Return the commit hash(es) with the report.
+
+**After each check:** run `git status --short` and `git log --oneline -3`. Leftover changes or a missing commit: send it back to the same subagent before starting the next check. `prune-branches` changes no files, so it has nothing to commit.
 
 ## Checks
 
@@ -48,7 +66,8 @@ Steps 8-13 cover the whole codebase by default. If the user named a scope, tell 
 
 1. Triage the open items (below).
 2. Run typecheck/lint for the project (see project's own docs/AGENTS.md for exact commands).
-3. Report what changed and what was skipped.
+3. Commit the triage fixes by the same rules, one commit per group of related items.
+4. Report what changed and what was skipped.
 
 ## Triage open items
 
@@ -71,12 +90,12 @@ Terse. No prose, no praise.
 
 ```
 ## Changed
-file:line - what. why.
+file:line - what. why. (<hash>)
 
 ## Needs your go-ahead
 1. file:line - problem. why not done. what you need from the user.
 ```
 
-Put the `sync-template-rules` report first. Then one `Changed` section grouped by check. Then the deslop and `extract-ui-primitives` manual browser checklists and the `prune-branches` result.
+Start with the branch name and that nothing was pushed. Put the `sync-template-rules` report next. Then one `Changed` section grouped by check. Then the deslop and `extract-ui-primitives` manual browser checklists and the `prune-branches` result.
 
 Then the `Decided` and `Dropped` items from triage. End with one merged `Needs your go-ahead` list of the items triage kept, numbered across the whole run so the user can answer by number. Drop duplicates. This list is the last thing in the reply.

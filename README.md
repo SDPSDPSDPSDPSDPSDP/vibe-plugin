@@ -34,8 +34,8 @@ On Windows use forward-slash drive path (`"C:/path/to/claude-plugin"`). Or copy 
 | | |
 |---|---|
 | `/new-project` | Scaffold a project from the template: ask, prune, fill in, verify |
-| `/branch-cleanup` | Template rule sync, project rules, simplify, readability, dedupe, architecture review on the branch diff |
-| `/codebase-cleanup` | Same on every file, plus comment cleanup, UI primitives and all audits |
+| `/branch-cleanup` | Template rule sync, project rules, simplify, readability, dedupe, architecture review on the branch diff. Commits per check |
+| `/codebase-cleanup` | Same on every file, plus comment cleanup, UI primitives and all audits. Commits per check |
 | `/sync-template-rules` | Pull newer rules, docs and root folder layout from the template into a project |
 | `/deslop`, `/architecture-review`, `/db-audit` | Audits: fix what is safe, list what needs your go-ahead |
 | `/agent-ready` | Research current agentic coding best practice online, then improve the codebase for it |
